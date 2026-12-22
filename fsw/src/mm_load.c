@@ -434,12 +434,12 @@ int32 MM_ReadFileHeaders(const char              *FileName,
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 void MM_FillMem(cpuaddr DestAddress, const MM_FillMemCmd_t *CmdPtr)
 {
-    uint16 i;
-    size_t BytesProcessed = 0;
-    uint32 BytesRemaining = CmdPtr->Payload.NumOfBytes;
-    uint32 SegmentSize    = MM_INTERNAL_MAX_FILL_DATA_SEG;
-    uint8 *TargetPointer  = (uint8 *)DestAddress;
-    uint8 *FillBuffer     = (uint8 *)&MM_AppData.FillBuffer[0];
+    uint32  i;
+    size_t  BytesProcessed = 0;
+    uint32  BytesRemaining = CmdPtr->Payload.NumOfBytes;
+    uint32  SegmentSize    = MM_INTERNAL_MAX_FILL_DATA_SEG;
+    uint8  *TargetPointer  = (uint8 *)DestAddress;
+    uint32 *FillBuffer     = &MM_AppData.FillBuffer[0];
 
     /* Create a scratch buffer with one fill segment */
     for (i = 0; i < (MM_INTERNAL_MAX_FILL_DATA_SEG / sizeof(uint32)); i++)
