@@ -459,6 +459,35 @@ void Test_MM_WriteFileHeaders_WriteHeaderError(void)
                          "CFE_FS_WriteHeader error received: RC = %d Expected = %d File = '%s'");
 }
 
+static int32 UT_LastEventStatus;
+
+static void
+UT_Handler_CaptureEventStatus(void *UserObj, UT_EntryKey_t FuncKey, const UT_StubContext_t *Context, va_list va)
+{
+    UT_LastEventStatus = va_arg(va, int);
+}
+
+void Test_MM_WriteFileHeaders_ReportsActualStatus(void)
+{
+    CFE_FS_Header_t         CFEHeader;
+    MM_LoadDumpFileHeader_t MMHeader;
+
+    memset(&CFEHeader, 0, sizeof(CFEHeader));
+    memset(&MMHeader, 0, sizeof(MMHeader));
+
+    UT_SetVaHandlerFunction(UT_KEY(CFE_EVS_SendEvent), UT_Handler_CaptureEventStatus, NULL);
+
+    /* Events must carry the code from the failed call, not the generic return code */
+    UT_SetDefaultReturnValue(UT_KEY(CFE_FS_WriteHeader), CFE_FS_BAD_ARGUMENT);
+    UtAssert_INT32_EQ(MM_WriteFileHeaders("filename", MM_UT_OBJID_1, &CFEHeader, &MMHeader), OS_ERR_INVALID_SIZE);
+    UtAssert_INT32_EQ(UT_LastEventStatus, CFE_FS_BAD_ARGUMENT);
+
+    UT_SetDefaultReturnValue(UT_KEY(CFE_FS_WriteHeader), sizeof(CFE_FS_Header_t));
+    UT_SetDefaultReturnValue(UT_KEY(OS_write), OS_ERROR);
+    UtAssert_INT32_EQ(MM_WriteFileHeaders("filename", MM_UT_OBJID_1, &CFEHeader, &MMHeader), OS_ERR_INVALID_SIZE);
+    UtAssert_INT32_EQ(UT_LastEventStatus, OS_ERROR);
+}
+
 void Test_MM_WriteFileHeaders_WriteError(void)
 {
     char                    FileName[CFE_MISSION_MAX_PATH_LEN];
@@ -755,6 +784,7 @@ void UtTest_Setup(void)
     ADD_TEST(Test_MM_WriteFileHeaders_Nominal);
     ADD_TEST(Test_MM_WriteFileHeaders_WriteHeaderError);
     ADD_TEST(Test_MM_WriteFileHeaders_WriteError);
+    ADD_TEST(Test_MM_WriteFileHeaders_ReportsActualStatus);
     ADD_TEST(Test_MM_FillDumpInEventBuffer_RAM);
     ADD_TEST(Test_MM_FillDumpInEventBuffer_BadType);
     ADD_TEST(Test_MM_FillDumpInEventBuffer_EEPROM);

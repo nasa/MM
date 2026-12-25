@@ -218,13 +218,13 @@ int32 MM_WriteFileHeaders(const char                    *FileName,
     if (OS_Status != sizeof(CFE_FS_Header_t))
     {
         /* We either got an error or didn't write as much data as expected */
-        OS_Status = OS_ERR_INVALID_SIZE;
         CFE_EVS_SendEvent(MM_CFE_FS_WRITEHDR_ERR_EID,
                           CFE_EVS_EventType_ERROR,
                           "CFE_FS_WriteHeader error received: RC = %d Expected = %d File = '%s'",
                           (int)OS_Status,
                           (int)sizeof(CFE_FS_Header_t),
                           FileName);
+        OS_Status = OS_ERR_INVALID_SIZE;
 
     } /* end CFE_FS_WriteHeader if */
     else
@@ -236,13 +236,13 @@ int32 MM_WriteFileHeaders(const char                    *FileName,
         if (OS_Status != sizeof(MM_LoadDumpFileHeader_t))
         {
             /* We either got an error or didn't read as much data as expected */
-            OS_Status = OS_ERR_INVALID_SIZE;
             CFE_EVS_SendEvent(MM_OS_WRITE_EXP_ERR_EID,
                               CFE_EVS_EventType_ERROR,
                               "OS_write error received: RC = %d Expected = %u File = '%s'",
                               (int)OS_Status,
                               (unsigned int)sizeof(MM_LoadDumpFileHeader_t),
                               FileName);
+            OS_Status = OS_ERR_INVALID_SIZE;
         }
         else
         {
