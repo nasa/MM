@@ -115,13 +115,6 @@
 #endif
 
 /*
- * The fill buffer holds one segment of 32-bit fill patterns
- */
-#if (MM_INTERNAL_MAX_FILL_DATA_SEG % 4) != 0
-#error MM_INTERNAL_MAX_FILL_DATA_SEG must be a multiple of 4
-#endif
-
-/*
  * Minimum size for max load file defaults
  */
 #if MM_INTERNAL_MAX_LOAD_FILE_DATA_RAM < 1
