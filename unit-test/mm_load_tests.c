@@ -909,6 +909,57 @@ void Test_MM_FillMem_MaxFillDataSegment(void)
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 0);
 }
 
+/* Check that every filled byte holds the matching byte of the 32-bit
+ * pattern, and that the bytes after the fill are untouched */
+static void MM_Test_CheckFill(MM_MemType_Enum_t MemType, uint32 NumOfBytes)
+{
+    MM_FillMemCmd_t CmdPacket;
+    uint8           OutBuff[(3 * MM_INTERNAL_MAX_FILL_DATA_SEG) + 8];
+    uint8           Expected[sizeof(uint32)];
+    uint32          Pattern = 0xA1B2C3D4;
+    uint32          i;
+    uint32          Mismatches = 0;
+
+    UtAssert_True(NumOfBytes + 4 <= sizeof(OutBuff), "Test buffer holds the fill plus guard bytes");
+
+    memset(&CmdPacket, 0, sizeof(CmdPacket));
+    memset(OutBuff, 0x5A, sizeof(OutBuff));
+    memcpy(Expected, &Pattern, sizeof(Expected));
+
+    CmdPacket.Payload.MemType     = MemType;
+    CmdPacket.Payload.NumOfBytes  = NumOfBytes;
+    CmdPacket.Payload.FillPattern = Pattern;
+
+    /* Leave stale data in the scratch buffer, as a previous fill would */
+    memset(MM_AppData.FillBuffer, 0xEE, sizeof(MM_AppData.FillBuffer));
+
+    MM_FillMem((cpuaddr)OutBuff, &CmdPacket);
+
+    for (i = 0; i < NumOfBytes; i++)
+    {
+        if (OutBuff[i] != Expected[i % sizeof(uint32)])
+        {
+            Mismatches++;
+        }
+    }
+
+    UtAssert_UINT32_EQ(Mismatches, 0);
+    UtAssert_UINT32_EQ(OutBuff[NumOfBytes], 0x5A);
+    UtAssert_UINT32_EQ(OutBuff[NumOfBytes + 3], 0x5A);
+    UtAssert_UINT32_EQ(MM_AppData.HkTlm.Payload.BytesProcessed, NumOfBytes);
+}
+
+void Test_MM_FillMem_PatternRam(void)
+{
+    /* Two full segments and a partial one */
+    MM_Test_CheckFill(MM_MemType_RAM, (2 * MM_INTERNAL_MAX_FILL_DATA_SEG) + 6);
+}
+
+void Test_MM_FillMem_PatternEeprom(void)
+{
+    MM_Test_CheckFill(MM_MemType_EEPROM, MM_INTERNAL_MAX_FILL_DATA_SEG);
+}
+
 /*
  * Register the test cases to execute with the unit test tool
  */
@@ -940,4 +991,6 @@ void UtTest_Setup(void)
     ADD_TEST(Test_MM_FillMem_Eeprom);
     ADD_TEST(Test_MM_FillMem_NonEeprom);
     ADD_TEST(Test_MM_FillMem_MaxFillDataSegment);
+    ADD_TEST(Test_MM_FillMem_PatternRam);
+    ADD_TEST(Test_MM_FillMem_PatternEeprom);
 }
