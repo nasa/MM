@@ -26,6 +26,7 @@
 #include "mm_eventids.h"
 #include "mm_msg.h"
 #include "mm_msgids.h"
+#include "mm_utils.h"
 
 #include "mm_eds_dictionary.h"
 #include "mm_eds_dispatcher.h"
@@ -69,15 +70,22 @@ static const EdsDispatchTable_EdsComponent_MM_Application_CFE_SB_Telecommand_t M
 void MM_TaskPipe(const CFE_SB_Buffer_t *BufPtr)
 {
     CFE_Status_t      Status;
-    CFE_SB_MsgId_t    MsgId;
+    CFE_SB_MsgId_t    MsgId = CFE_SB_INVALID_MSG_ID;
     CFE_MSG_Size_t    MsgSize;
     CFE_MSG_FcnCode_t MsgFc;
+
+    CFE_MSG_GetMsgId(&BufPtr->Msg, &MsgId);
+
+    /* Housekeeping requests must not clear the data they are about to report */
+    if (CFE_SB_MsgId_Equal(MsgId, CFE_SB_ValueToMsgId(MM_CMD_MID)))
+    {
+        MM_ResetHk(); /* Clear all "Last Action" data */
+    }
 
     Status = EdsDispatch_EdsComponent_MM_Application_Telecommand(BufPtr, &MM_TC_DISPATCH_TABLE);
 
     if (Status != CFE_SUCCESS)
     {
-        CFE_MSG_GetMsgId(&BufPtr->Msg, &MsgId);
         CFE_MSG_GetSize(&BufPtr->Msg, &MsgSize);
         CFE_MSG_GetFcnCode(&BufPtr->Msg, &MsgFc);
         ++MM_AppData.HkTlm.Payload.CommandErrorCounter;
