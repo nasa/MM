@@ -1378,6 +1378,30 @@ void Test_MM_FillMemCmd_NoVerifyLoadDump(void)
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 0);
 }
 
+void Test_MM_FillMemCmd_FillError(void)
+{
+    static const MM_MemType_Enum_t MemTypes[] = { MM_MemType_MEM32, MM_MemType_MEM16, MM_MemType_MEM8 };
+    MM_FillMemCmd_t                FillMemCmd;
+    uint32                         i;
+
+    memset(&FillMemCmd, 0, sizeof(FillMemCmd));
+
+    UT_SetDefaultReturnValue(UT_KEY(MM_FillMem32), CFE_PSP_ERROR);
+    UT_SetDefaultReturnValue(UT_KEY(MM_FillMem16), CFE_PSP_ERROR);
+    UT_SetDefaultReturnValue(UT_KEY(MM_FillMem8), CFE_PSP_ERROR);
+
+    /* A failed fill must be counted as a command error, never as a success */
+    for (i = 0; i < 3; i++)
+    {
+        FillMemCmd.Payload.MemType = MemTypes[i];
+        UtAssert_INT32_EQ(MM_FillMemCmd(&FillMemCmd), CFE_SUCCESS);
+        UtAssert_UINT32_EQ(MM_AppData.HkTlm.Payload.CommandCounter, 0);
+        UtAssert_UINT32_EQ(MM_AppData.HkTlm.Payload.CommandErrorCounter, i + 1);
+    }
+
+    UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 0);
+}
+
 void Test_MM_FillMemCmd_BadType(void)
 {
     CFE_Status_t    Result;
@@ -1396,8 +1420,8 @@ void Test_MM_FillMemCmd_BadType(void)
 
     /* Verify results */
     UtAssert_EQ(CFE_Status_t, Result, CFE_SUCCESS);
-    UtAssert_EQ(uint8, MM_AppData.HkTlm.Payload.CommandCounter, 1);
-    UtAssert_EQ(uint8, MM_AppData.HkTlm.Payload.CommandErrorCounter, 0);
+    UtAssert_EQ(uint8, MM_AppData.HkTlm.Payload.CommandCounter, 0);
+    UtAssert_EQ(uint8, MM_AppData.HkTlm.Payload.CommandErrorCounter, 1);
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 0);
 }
@@ -2177,6 +2201,7 @@ void UtTest_Setup(void)
     ADD_TEST(Test_MM_FillMemCmd_NoLastActionFill);
     ADD_TEST(Test_MM_FillMemCmd_NoVerifyLoadDump);
     ADD_TEST(Test_MM_FillMemCmd_BadType);
+    ADD_TEST(Test_MM_FillMemCmd_FillError);
     ADD_TEST(Test_MM_PeekCmd_Nominal);
     ADD_TEST(Test_MM_PeekCmd_SymNameError);
     ADD_TEST(Test_MM_PeekCmd_NoVerifyPeekPokeParams);
