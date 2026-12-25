@@ -38,8 +38,8 @@
 /*
  * Maximum value of the subtype
  */
-#if MM_CFE_HDR_SUBTYPE > UINT32_MAX
-#error MM_CFE_HDR_SUBTYPE cannot exceed the uint32 maximum value
+#if MM_INTERNAL_CFE_HDR_SUBTYPE > UINT32_MAX
+#error MM_INTERNAL_CFE_HDR_SUBTYPE cannot exceed the uint32 maximum value
 #endif
 
 /*
@@ -68,29 +68,29 @@
 /*
  * Maximum number of bytes for a file dump from RAM memory
  */
-#if MM_MAX_DUMP_FILE_DATA_RAM > UINT32_MAX
-#error MM_MAX_DUMP_FILE_DATA_RAM cannot exceed the uint32 maximum value
+#if MM_INTERNAL_MAX_DUMP_FILE_DATA_RAM > UINT32_MAX
+#error MM_INTERNAL_MAX_DUMP_FILE_DATA_RAM cannot exceed the uint32 maximum value
 #endif
 
 /*
  * Maximum number of bytes for a file dump from EEPROM memory
  */
-#if MM_MAX_DUMP_FILE_DATA_EEPROM > UINT32_MAX
-#error MM_MAX_DUMP_FILE_DATA_EEPROM cannot exceed the uint32 maximum value
+#if MM_INTERNAL_MAX_DUMP_FILE_DATA_EEPROM > UINT32_MAX
+#error MM_INTERNAL_MAX_DUMP_FILE_DATA_EEPROM cannot exceed the uint32 maximum value
 #endif
 
 /*
  * Maximum number of bytes for a file dump of the symbol table
  */
-#if MM_MAX_DUMP_FILE_DATA_SYMTBL > UINT32_MAX
-#error MM_MAX_DUMP_FILE_DATA_SYMTBL cannot exceed the uint32 maximum value
+#if MM_INTERNAL_MAX_DUMP_FILE_DATA_SYMTBL > UINT32_MAX
+#error MM_INTERNAL_MAX_DUMP_FILE_DATA_SYMTBL cannot exceed the uint32 maximum value
 #endif
 
 /*
  * Maximum number of bytes that can be dumped per task cycle
  */
-#if MM_MAX_DUMP_DATA_SEG > UINT32_MAX
-#error MM_MAX_DUMP_DATA_SEG cannot exceed the uint32 maximum value
+#if MM_INTERNAL_MAX_DUMP_DATA_SEG > UINT32_MAX
+#error MM_INTERNAL_MAX_DUMP_DATA_SEG cannot exceed the uint32 maximum value
 #endif
 
 /*
@@ -103,8 +103,8 @@
 /*
  * Maximum number of bytes for a fill to EEPROM memory
  */
-#if MM_MAX_FILL_DATA_EEPROM > UINT32_MAX
-#error MM_MAX_FILL_DATA_EEPROM cannot exceed the uint32 maximum value
+#if MM_INTERNAL_MAX_FILL_DATA_EEPROM > UINT32_MAX
+#error MM_INTERNAL_MAX_FILL_DATA_EEPROM cannot exceed the uint32 maximum value
 #endif
 
 /*
@@ -146,8 +146,8 @@
 #error MM_INTERNAL_MAX_LOAD_DATA_SEG should be longword aligned
 #endif
 
-#if (MM_MAX_DUMP_DATA_SEG % 4) != 0
-#error MM_MAX_DUMP_DATA_SEG should be longword aligned
+#if (MM_INTERNAL_MAX_DUMP_DATA_SEG % 4) != 0
+#error MM_INTERNAL_MAX_DUMP_DATA_SEG should be longword aligned
 #endif
 
 #if (MM_INTERNAL_MAX_FILL_DATA_SEG % 4) != 0
