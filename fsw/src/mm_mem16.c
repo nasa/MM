@@ -95,12 +95,12 @@ int32 MM_LoadMem16FromFile(osal_id_t                      FileHandle,
                 {
                     /* CFE_PSP_MemWrite16 error */
                     BytesRemaining = 0;
-                    PSP_Status     = CFE_PSP_ERROR;
                     CFE_EVS_SendEvent(MM_PSP_WRITE_ERR_EID,
                                       CFE_EVS_EventType_ERROR,
                                       "PSP write memory error: RC=0x%08X, Address=%p, MemType=MEM16",
                                       (unsigned int)PSP_Status,
                                       (void *)DataPointer16);
+                    PSP_Status = CFE_PSP_ERROR;
                     /* Stop load segment loop */
                     break;
                 }

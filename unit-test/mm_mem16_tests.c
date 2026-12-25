@@ -190,6 +190,30 @@ void Test_MM_LoadMem16FromFile_WriteError(void)
                          "PSP write memory error: RC=0x%08X, Address=%p, MemType=MEM16");
 }
 
+static int32 UT_LastEventStatus;
+
+static void
+UT_Handler_CaptureEventStatus(void *UserObj, UT_EntryKey_t FuncKey, const UT_StubContext_t *Context, va_list va)
+{
+    UT_LastEventStatus = va_arg(va, int);
+}
+
+void Test_MM_LoadMem16FromFile_ReportsActualStatus(void)
+{
+    MM_LoadDumpFileHeader_t FileHeader;
+
+    memset(&FileHeader, 0, sizeof(FileHeader));
+    FileHeader.NumOfBytes = 2;
+
+    UT_SetVaHandlerFunction(UT_KEY(CFE_EVS_SendEvent), UT_Handler_CaptureEventStatus, NULL);
+    UT_SetDefaultReturnValue(UT_KEY(OS_read), 2);
+    UT_SetDefaultReturnValue(UT_KEY(CFE_PSP_MemWrite16), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+
+    /* The event must carry the code from the failed write, not the generic return code */
+    UtAssert_INT32_EQ(MM_LoadMem16FromFile(MM_UT_OBJID_1, "filename", &FileHeader, 0), CFE_PSP_ERROR);
+    UtAssert_INT32_EQ(UT_LastEventStatus, CFE_PSP_ERROR_NOT_IMPLEMENTED);
+}
+
 void Test_MM_DumpMem16ToFile_Nominal(void)
 {
     int32                   Result;
@@ -455,6 +479,7 @@ void UtTest_Setup(void)
     ADD_TEST(Test_MM_LoadMem16FromFile_CPUHogging);
     ADD_TEST(Test_MM_LoadMem16FromFile_ReadError);
     ADD_TEST(Test_MM_LoadMem16FromFile_WriteError);
+    ADD_TEST(Test_MM_LoadMem16FromFile_ReportsActualStatus);
     ADD_TEST(Test_MM_DumpMem16ToFile_Nominal);
     ADD_TEST(Test_MM_DumpMem16ToFile_CPUHogging);
     ADD_TEST(Test_MM_DumpMem16ToFile_ReadError);
