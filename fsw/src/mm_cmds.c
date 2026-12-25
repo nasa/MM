@@ -712,7 +712,7 @@ CFE_Status_t MM_FillMemCmd(const MM_FillMemCmd_t *Msg)
             }
             else
             {
-                MM_AppData.HkTlm.Payload.CommandCounter++;
+                MM_AppData.HkTlm.Payload.CommandErrorCounter++;
             }
         }
         else
